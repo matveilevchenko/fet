@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Афанасий Фет | Космическая поэзия</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at center, #03071e 0%, #000000 100%);
+            font-family: 'Georgia', 'Times New Roman', serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .star-sky {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: radial-gradient(ellipse at center, #0a0a2a 0%, #000000 100%);
+        }
+
+        .stars {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .star {
+            position: absolute;
+            background-color: #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 0 8px 2px rgba(255,255,200,0.8);
+            animation: twinkle 3s infinite alternate;
+            opacity: 0;
+        }
+        
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(1);}
+            100% { opacity: 1; transform: scale(1.2);}
+        }
+
+        .shooting-star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: linear-gradient(45deg, white, rgba(255,255,255,0));
+            border-radius: 50%;
+            animation: shoot 3s linear infinite;
+            opacity: 0;
+        }
+        
+        @keyframes shoot {
+            0% {
+                transform: translateX(0) translateY(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            20% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(-300px) translateY(200px);
+                opacity: 0;
+            }
+        }
+
+        .poem-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 130px;
+            z-index: 5;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .poem-content {
+            width: 100%;
+            text-align: center;
+        }
+        
+        .poem-line {
+            font-family: 'Georgia', 'Times New Roman', 'Palatino', serif;
+            font-size: 1.3rem;
+            font-weight: 400;
+            color: rgba(245, 240, 220, 0);
+            text-shadow: none;
+            letter-spacing: 1.2px;
+            text-align: center;
+            padding: 8px 24px;
+            line-height: 1.7;
+            display: inline-block;
+            width: auto;
+            transition: opacity 1.2s cubic-bezier(0.3, 0.9, 0.5, 1), color 0.8s ease;
+            opacity: 0;
+            font-style: normal;
+        }
+        
+        .poem-line.visible {
+            color: rgba(248, 242, 215, 0.96);
+            text-shadow: 0 0 12px rgba(255,215,0,0.25), 0 0 25px rgba(255,200,0,0.1);
+            opacity: 1;
+        }
+        
+        @media (max-width: 900px) {
+            .poem-line {
+                font-size: 1.1rem;
+                padding: 6px 16px;
+                line-height: 1.5;
+            }
+            .poem-container {
+                bottom: 120px;
+            }
+        }
+        
+        @media (max-width: 700px) {
+            .poem-line {
+                font-size: 0.95rem;
+                padding: 4px 12px;
+                line-height: 1.45;
+            }
+            .poem-container {
+                bottom: 110px;
+            }
+        }
+        
+        @media (max-width: 550px) {
+            .poem-line {
+                font-size: 0.85rem;
+                padding: 3px 10px;
+                line-height: 1.4;
+            }
+            .poem-container {
+                bottom: 100px;
+            }
+        }
+        
+        @media (max-width: 450px) {
+            .poem-line {
+                font-size: 0.78rem;
+                padding: 2px 8px;
+                line-height: 1.35;
+            }
+        }
+        
+        @media (max-height: 700px) {
+            .poem-line {
+                font-size: 0.9rem;
+                padding: 4px 12px;
+            }
+            .poem-container {
+                bottom: 110px;
+            }
+        }
+        
+        @media (max-height: 600px) {
+            .poem-line {
+                font-size: 0.8rem;
+                padding: 2px 10px;
+            }
+        }
+        
+        .poet-card {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            background: rgba(10, 20, 40, 0.65);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(210, 180, 140, 0.5);
+            border-radius: 60px;
+            padding: 14px 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            min-width: 280px;
+        }
+        
+        .poet-card:hover {
+            transform: translateX(-50%) translateY(-3px);
+            background: rgba(20, 35, 60, 0.75);
+            border-color: rgba(255, 215, 150, 0.7);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+        }
+        
+        .poet-card.active {
+            border-color: #ffd966;
+            box-shadow: 0 0 25px rgba(255,215,0,0.25);
+            background: rgba(30, 50, 80, 0.7);
+        }
+        
+        .poet-name {
+            font-size: 1.6rem;
+            font-family: 'Georgia', serif;
+            color: #ffefc0;
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+            font-weight: 500;
+        }
+        
+        .poem-title {
+            font-size: 0.8rem;
+            font-style: italic;
+            color: #c4b88a;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+        
+        .reader-info {
+            font-size: 0.6rem;
+            color: #c4a86a;
+            margin-top: 6px;
+            letter-spacing: 0.5px;
+            font-style: italic;
+        }
+        
+        .audio-status {
+            font-size: 0.65rem;
+            color: #a89e7a;
+            margin-top: 5px;
+            letter-spacing: 1px;
+        }
+        
+        @media (max-width: 650px) {
+            .poet-card {
+                padding: 10px 22px;
+                bottom: 15px;
+                min-width: 240px;
+            }
+            .poet-name {
+                font-size: 1.3rem;
+            }
+            .poem-title {
+                font-size: 0.7rem;
+            }
+            .reader-info {
+                font-size: 0.55rem;
+            }
+            .audio-status {
+                font-size: 0.55rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="star-sky">
+    <div class="stars" id="starsContainer"></div>
+    <div id="shootingStarsContainer"></div>
+</div>
+
+<div class="poem-container" id="poemContainer">
+    <div class="poem-content" id="poemContent"></div>
+</div>
+
+<div class="poet-card" id="poetCard">
+    <div class="poet-name">🌙 Афанасий Фет</div>
+    <div class="poem-title">«На стоге сена ночью южной…»</div>
+    <div class="reader-info">🎙️ читает И. Кваша</div>
+    <div class="audio-status" id="audioStatus">🎧 нажмите, чтобы слушать</div>
+</div>
+
+<script>
+    const timings = [0.0, 2.5, 5.0, 7.8, 10.0, 11.5, 14.0, 16.5, 19.0, 21.5, 23.0, 25.8, 28.5, 31.5, 34.0, 35.5, 38.5, 41.5, 44.5, 48.0];
+    
+    const poemLines = [
+        "На стоге сена ночью южной",
+        "Лицом ко тверди я лежал,",
+        "И хор светил, живой и дружный,",
+        "Кругом раскинувшись, дрожал.",
+        "",
+        "Земля, как смутный сон немая,",
+        "Безвестно уносилась прочь —",
+        "И я, как первый житель рая,",
+        "Один в лицо увидел ночь.",
+        "",
+        "Я ль нёсся к бездне полуночной,",
+        "Иль сонмы звёзд ко мне неслись?",
+        "Казалось, будто в длани мощной",
+        "Над этой бездной я повис.",
+        "",
+        "И с замираньем и смятеньем",
+        "Я взором мерил глубину,",
+        "В которой с каждым я мгновеньем",
+        "Всё невозвратнее тону."
+    ];
+    
+    let activeTimeouts = [];
+    let currentAudio = null;
+    let isAnimating = false;
+    
+    function clearTimeouts() {
+        activeTimeouts.forEach(t => clearTimeout(t));
+        activeTimeouts = [];
+    }
+    
+    function stopAllAndReset() {
+        if (currentAudio) {
+            currentAudio.pause();
+            currentAudio.currentTime = 0;
+            currentAudio = null;
+        }
+        clearTimeouts();
+        isAnimating = false;
+        const status = document.getElementById('audioStatus');
+        if (status) {
+            status.innerHTML = '🎧 нажмите, чтобы слушать';
+            status.style.color = '#a89e7a';
+        }
+        document.getElementById('poetCard').classList.remove('active');
+    }
+    
+    function showPoemWithAudio(audioElement) {
+        if (isAnimating) clearTimeouts();
+        isAnimating = true;
+        clearTimeouts();
+        
+        const container = document.getElementById('poemContent');
+        container.innerHTML = '';
+        
+        poemLines.forEach(line => {
+            if (line.trim() === "") {
+                const spacer = document.createElement('div');
+                spacer.style.height = '18px';
+                container.appendChild(spacer);
+                return;
+            }
+            const lineDiv = document.createElement('div');
+            lineDiv.className = 'poem-line';
+            lineDiv.textContent = line;
+            container.appendChild(lineDiv);
+        });
+        
+        const allLines = document.querySelectorAll('.poem-line');
+        document.getElementById('poetCard').classList.add('active');
+        
+        let lineIndex = 0;
+        for (let i = 0; i < poemLines.length; i++) {
+            if (poemLines[i].trim() !== "") {
+                const delay = timings[lineIndex] * 1000;
+                const timeoutId = setTimeout(() => {
+                    const lineElement = allLines[lineIndex];
+                    if (lineElement) {
+                        lineElement.classList.add('visible');
+                        if (lineIndex % 3 === 1) createShootingStar();
+                    }
+                }, delay);
+                activeTimeouts.push(timeoutId);
+                lineIndex++;
+            }
+        }
+        
+        setTimeout(() => { isAnimating = false; }, (timings[timings.length - 1] + 3) * 1000);
+    }
+    
+    function showPoemAlone() {
+        if (isAnimating) clearTimeouts();
+        isAnimating = true;
+        clearTimeouts();
+        
+        const container = document.getElementById('poemContent');
+        container.innerHTML = '';
+        
+        const nonEmptyCount = poemLines.filter(l => l.trim() !== "").length;
+        const stepDelay = 50000 / nonEmptyCount;
+        
+        poemLines.forEach(line => {
+            if (line.trim() === "") {
+                const spacer = document.createElement('div');
+                spacer.style.height = '18px';
+                container.appendChild(spacer);
+                return;
+            }
+            const lineDiv = document.createElement('div');
+            lineDiv.className = 'poem-line';
+            lineDiv.textContent = line;
+            container.appendChild(lineDiv);
+        });
+        
+        const allLines = document.querySelectorAll('.poem-line');
+        document.getElementById('poetCard').classList.add('active');
+        
+        allLines.forEach((line, idx) => {
+            const timeoutId = setTimeout(() => {
+                line.classList.add('visible');
+                if (idx % 3 === 1) createShootingStar();
+            }, idx * stepDelay);
+            activeTimeouts.push(timeoutId);
+        });
+        
+        setTimeout(() => { isAnimating = false; }, 50000);
+    }
+    
+    function createShootingStar() {
+        const container = document.getElementById('shootingStarsContainer');
+        if (!container) return;
+        const star = document.createElement('div');
+        star.className = 'shooting-star';
+        star.style.left = Math.random() * window.innerWidth + 'px';
+        star.style.top = Math.random() * (window.innerHeight * 0.4) + 'px';
+        star.style.animationDuration = (Math.random() * 1.5 + 0.8) + 's';
+        container.appendChild(star);
+        setTimeout(() => star.remove(), 2500);
+    }
+    
+    function generateStars() {
+        const starsContainer = document.getElementById('starsContainer');
+        if (!starsContainer) return;
+        starsContainer.innerHTML = '';
+        for (let i = 0; i < 320; i++) {
+            const star = document.createElement('div');
+            star.classList.add('star');
+            const size = Math.random() * 3 + 1;
+            star.style.width = size + 'px';
+            star.style.height = size + 'px';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+            star.style.animationDelay = (Math.random() * 5) + 's';
+            star.style.opacity = Math.random() * 0.8 + 0.2;
+            starsContainer.appendChild(star);
+        }
+    }
+    
+    function initAudio() {
+        const poetCard = document.getElementById('poetCard');
+        const audioStatus = document.getElementById('audioStatus');
+        const audioFile = new Audio();
+        audioFile.src = "fet_na_stoge.mp3";
+        
+        poetCard.addEventListener('click', (e) => {
+            e.stopPropagation();
+            
+            if (currentAudio && !currentAudio.paused) {
+                currentAudio.pause();
+                currentAudio.currentTime = 0;
+                currentAudio = null;
+                audioStatus.innerHTML = '🎧 нажмите, чтобы слушать';
+                audioStatus.style.color = '#a89e7a';
+                showPoemAlone();
+                return;
+            }
+            
+            stopAllAndReset();
+            currentAudio = audioFile;
+            currentAudio.currentTime = 0;
+            showPoemWithAudio(currentAudio);
+            
+            currentAudio.play().then(() => {
+                audioStatus.innerHTML = '🎧 играет... И. Кваша';
+                audioStatus.style.color = '#c4b88a';
+            }).catch(() => {
+                audioStatus.innerHTML = '❌ файл не найден';
+                audioStatus.style.color = '#b08070';
+                showPoemAlone();
+                currentAudio = null;
+            });
+            
+            currentAudio.onended = () => {
+                audioStatus.innerHTML = '✓ завершено';
+                audioStatus.style.color = '#a89e7a';
+                currentAudio = null;
+                isAnimating = false;
+            };
+            
+            currentAudio.onerror = () => {
+                audioStatus.innerHTML = '⚠ fet_na_stoge.mp3';
+                audioStatus.style.color = '#b08070';
+                showPoemAlone();
+                currentAudio = null;
+            };
+        });
+    }
+    
+    window.addEventListener('load', () => {
+        generateStars();
+        initAudio();
+        
+        if (!document.getElementById('shootingStarsContainer')) {
+            const shootingDiv = document.createElement('div');
+            shootingDiv.id = 'shootingStarsContainer';
+            shootingDiv.style.position = 'fixed';
+            shootingDiv.style.top = '0';
+            shootingDiv.style.left = '0';
+            shootingDiv.style.width = '100%';
+            shootingDiv.style.height = '100%';
+            shootingDiv.style.pointerEvents = 'none';
+            shootingDiv.style.zIndex = '3';
+            document.body.appendChild(shootingDiv);
+        }
+        
+        setInterval(() => { if (Math.random() > 0.95) createShootingStar(); }, 8000);
+    });
+</script>
+</body>
+</html>
